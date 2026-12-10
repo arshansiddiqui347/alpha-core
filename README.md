@@ -29,15 +29,11 @@ A dual-layer financial analysis system. It features a high-performance C++ backt
 - **Python:** `customtkinter`, `finnhub-python`, `matplotlib`, `threading`
 - **C++:** STL, File I/O, Chrono
 
-## 🚀 How to Run
+## 🎯 Project Overview
+This project was built to demonstrate the intersection of high-performance systems engineering (C++) and real-time data visualization (Python). It serves as a functional prototype for algorithmic trading infrastructure, showcasing how live market data can be ingested, processed, and visualized without relying on heavy third-party frameworks.
 
-### Run the GUI (Live Feed)
-1. Navigate to the `python-gui` folder.
-2. Install dependencies: `pip install customtkinter finnhub-python matplotlib`
-3. Run: `python app.py`
-*(Note: You will need a free API key from finnhub.io. Replace `API_KEY` in `app.py` with your key).*
+## 📂 Repository Structure
+- **`/cpp-backtester`**: The C++ source code (`main.cpp`) and sample data (`data.csv`) for high-speed historical backtesting.
+- **`/python-gui`**: The Python desktop application (`app.py`) and CLI tool (`live_ticker.py`) for real-time market data.
 
-### Run the C++ Backtester
-1. Navigate to the `cpp-backtester` folder.
-2. Compile: `g++ main.cpp -o backtest`
-3. Run: `./backtest`
+
