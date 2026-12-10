@@ -38,3 +38,5 @@ This project was built to demonstrate the intersection of high-performance syste
 
 ## 🚀 Live Web Demo
 [Click here to launch the Alpha-Core Web Terminal](https://arshansiddiqui347.github.io/alpha-core/)
+
+*(Note: The web demo uses a simulated data feed for demonstration purposes. To see the real Finnhub API in action, run the Python script locally.)*
