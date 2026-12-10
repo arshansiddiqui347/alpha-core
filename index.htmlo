@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alpha-Core | Web Terminal</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Impact&family=Courier+Prime&display=swap');
+        
+        :root {
+            --deep-space: #003049;
+            --flag-red: #C1121F;
+            --papaya-whip: #FDF0D5;
+            --steel-blue: #669BBC;
+            --sidebar-bg: #020f16;
+        }
+
+        body {
+            margin: 0; display: flex; height: 100vh; 
+            background-color: var(--deep-space); 
+            font-family: 'Courier Prime', monospace; color: var(--papaya-whip);
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px; background-color: var(--sidebar-bg); 
+            display: flex; flex-direction: column; padding: 20px;
+            border-right: 2px solid var(--steel-blue);
+        }
+
+        .logo {
+            font-family: 'Impact', sans-serif; font-size: 3em; line-height: 1;
+            margin-bottom: 40px; color: var(--papaya-whip); letter-spacing: 2px;
+        }
+
+        label { font-weight: bold; color: var(--steel-blue); margin-bottom: 5px; }
+        input {
+            background: var(--deep-space); border: 1px solid var(--steel-blue);
+            color: var(--papaya-whip); padding: 10px; font-family: inherit;
+            font-size: 1.1em; margin-bottom: 20px; outline: none;
+        }
+
+        button {
+            background: var(--flag-red); color: var(--papaya-whip);
+            border: none; padding: 15px; font-family: 'Impact', sans-serif;
+            font-size: 1.5em; cursor: pointer; margin-bottom: 10px; letter-spacing: 1px;
+        }
+        
+        button:disabled { background: #333; color: #666; cursor: not-allowed; }
+
+        .terminal {
+            background: #000; border: 1px solid var(--steel-blue);
+            padding: 10px; height: 100%; overflow-y: auto;
+            font-size: 0.85em; color: var(--steel-blue);
+        }
+
+        /* Main Area */
+        .main-content {
+            flex: 1; display: flex; flex-direction: column; padding: 20px;
+        }
+
+        .price-display {
+            font-family: 'Courier Prime', monospace; font-size: 4em; font-weight: bold;
+            color: var(--flag-red); text-align: center; margin-bottom: 20px;
+        }
+
+        .chart-container { flex: 1; position: relative; }
+
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">ALPHA<br>CORE</div>
+        
+        <label>Stock Ticker:</label>
+        <input type="text" id="ticker-input" value="AAPL" placeholder="e.g. AAPL">
+        
+        <button id="start-btn" onclick="startFeed()">START FEED</button>
+        <button id="stop-btn" style="background: #333;" disabled onclick="stopFeed()">STOP FEED</button>
+
+        <div class="terminal" id="terminal">
+            > System initialized.<br>> Awaiting connection...
+        </div>
+    </div>
+
+    <!-- Main Chart -->
+    <div class="main-content">
+        <div class="price-display" id="live-price">$ ---.--</div>
+        <div class="chart-container">
+            <canvas id="stock-chart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        let chart;
+        let isRunning = false;
+        let intervalId;
+        let prices = [];
+        let labels = [];
+
+        // --- INITIALIZE CHART.JS ---
+        function initChart() {
+            const ctx = document.getElementById('stock-chart').getContext('2d');
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Price (USD)',
+                        data: prices,
+                        borderColor: '#C1121F',
+                        backgroundColor: 'rgba(193, 18, 31, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        pointRadius: 0,
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    scales: {
+                        y: {
+                            grid: { color: 'rgba(102, 155, 188, 0.2)' },
+                            ticks: { color: '#669BBC', callback: function(value) { return '$' + value.toFixed(2); } },
+                            suggestedMin: 0
+                        },
+                        x: {
+                            grid: { color: 'rgba(102, 155, 188, 0.2)' },
+                            ticks: { color: '#669BBC' }
+                        }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#FDF0D5' } }
+                    }
+                }
+            });
+        }
+
+        // --- SIMULATE LIVE DATA (Since browser can't use Finnhub directly without exposing keys) ---
+        // In a real production app, this would fetch from a backend server.
+        function fetchLivePrice(basePrice) {
+            const change = (Math.random() - 0.48) * 0.5; // Slight upward bias
+            return basePrice + change;
+        }
+
+        function log(message) {
+            const term = document.getElementById('terminal');
+            term.innerHTML += `<br>> ${message}`;
+            term.scrollTop = term.scrollHeight;
+        }
+
+        function startFeed() {
+            const ticker = document.getElementById('ticker-input').value.toUpperCase();
+            if (!ticker) return;
+
+            isRunning = true;
+            prices = [];
+            labels = [];
+            chart.data.labels = labels;
+            chart.data.datasets[0].data = prices;
+            chart.update();
+
+            document.getElementById('start-btn').disabled = true;
+            document.getElementById('stop-btn').disabled = false;
+            document.getElementById('stop-btn').style.background = '#C1121F';
+
+            log(`Connecting to ${ticker}...`);
+            
+            let currentPrice = 150.00 + (Math.random() * 50); // Start at a random price for simulation
+
+            intervalId = setInterval(() => {
+                currentPrice = fetchLivePrice(currentPrice);
+                const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+                
+                prices.push(currentPrice);
+                labels.push(time);
+
+                if (prices.length > 30) { prices.shift(); labels.shift(); }
+
+                document.getElementById('live-price').innerText = `$${currentPrice.toFixed(2)}`;
+                log(`[${time}] ${ticker} : $${currentPrice.toFixed(2)}`);
+
+                chart.update();
+            }, 1000);
+        }
+
+        function stopFeed() {
+            isRunning = false;
+            clearInterval(intervalId);
+            document.getElementById('start-btn').disabled = false;
+            document.getElementById('stop-btn').disabled = true;
+            document.getElementById('stop-btn').style.background = '#333';
+            log("Feed stopped.");
+        }
+
+        // Initialize on load
+        window.onload = initChart;
+
+    </script>
+</body>
+</html>
