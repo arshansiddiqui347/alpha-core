@@ -128,7 +128,8 @@
                         y: {
                             grid: { color: 'rgba(102, 155, 188, 0.2)' },
                             ticks: { color: '#669BBC', callback: function(value) { return '$' + value.toFixed(2); } },
-                            suggestedMin: 0
+                            grace: '10%', // Adds 10% padding top and bottom
+                            beginAtZero: false // Auto-scales instead of forcing 0
                         },
                         x: {
                             grid: { color: 'rgba(102, 155, 188, 0.2)' },
@@ -142,8 +143,7 @@
             });
         }
 
-        // --- SIMULATE LIVE DATA (Since browser can't use Finnhub directly without exposing keys) ---
-        // In a real production app, this would fetch from a backend server.
+        // --- SIMULATE LIVE DATA ---
         function fetchLivePrice(basePrice) {
             const change = (Math.random() - 0.48) * 0.5; // Slight upward bias
             return basePrice + change;
@@ -172,7 +172,7 @@
 
             log(`Connecting to ${ticker}...`);
             
-            let currentPrice = 150.00 + (Math.random() * 50); // Start at a random price for simulation
+            let currentPrice = 199.00; // Start near current AAPL price
 
             intervalId = setInterval(() => {
                 currentPrice = fetchLivePrice(currentPrice);
