@@ -36,4 +36,5 @@ This project was built to demonstrate the intersection of high-performance syste
 - **`/cpp-backtester`**: The C++ source code (`main.cpp`) and sample data (`data.csv`) for high-speed historical backtesting.
 - **`/python-gui`**: The Python desktop application (`app.py`) and CLI tool (`live_ticker.py`) for real-time market data.
 
-
+## 🚀 Live Web Demo
+[Click here to launch the Alpha-Core Web Terminal](https://arshansiddiqui347.github.io/alpha-core/)
