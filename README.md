@@ -1,0 +1,43 @@
+# 📈 Alpha-Core | Quantitative Trading Engine
+
+A dual-layer financial analysis system. It features a high-performance C++ backtesting engine for historical data, and a real-time Python desktop GUI for live market tracking.
+
+## 📸 Screenshots
+![Alpha-Core Live Feed](./Screenshot%20(1536).png)
+*(Real-time Apple (AAPL) feed with auto-scaling chart)*
+
+## 📂 Repository Structure
+- **`/cpp-backtester`**: The C++ source code and sample data for high-speed historical backtesting.
+- **`/python-gui`**: The Python desktop application and CLI tool for real-time market data.
+
+## 🧠 The Engineering
+
+### 1. Python Desktop GUI (`python-gui/app.py`)
+- **Live Data Ingestion:** Connects to the official Finnhub API to fetch real-time stock quotes.
+- **Asynchronous Threading:** Uses Python's `threading` module to fetch data in the background, ensuring zero UI freezing.
+- **Dynamic Auto-Scaling:** The Matplotlib chart dynamically calculates the Y-axis limits and formats them as USD, isolating micro-price fluctuations.
+- **Custom UI:** Built with `customtkinter` using a custom "Fiery Ocean" color palette and condensed typography.
+- **US Market Focus:** The live feed is specifically configured to pull real-time data for US-listed equities (e.g., AAPL, TSLA, NVDA) via the Finnhub free tier.
+
+### 2. C++ Historical Backtester (`cpp-backtester/main.cpp`)
+- **High-Speed Parsing:** Reads historical CSV data using standard C++ file streams.
+- **Moving Average Strategy:** Calculates 50-day and 200-day Simple Moving Averages (SMA) to generate BUY/SELL signals.
+- **Execution Benchmark:** Utilizes `<chrono>` to measure execution time, processing thousands of data points in milliseconds.
+- **Data Compatibility:** Designed to parse standard CSV formats (e.g., from Yahoo Finance) for US stock tickers.
+
+## 🛠️ Tech Stack
+- **Python:** `customtkinter`, `finnhub-python`, `matplotlib`, `threading`
+- **C++:** STL, File I/O, Chrono
+
+## 🚀 How to Run
+
+### Run the GUI (Live Feed)
+1. Navigate to the `python-gui` folder.
+2. Install dependencies: `pip install customtkinter finnhub-python matplotlib`
+3. Run: `python app.py`
+*(Note: You will need a free API key from finnhub.io. Replace `API_KEY` in `app.py` with your key).*
+
+### Run the C++ Backtester
+1. Navigate to the `cpp-backtester` folder.
+2. Compile: `g++ main.cpp -o backtest`
+3. Run: `./backtest`
